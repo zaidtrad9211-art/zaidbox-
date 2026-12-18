@@ -369,7 +369,7 @@ const IDB = {
     r.onerror=()=>rej(r.error);
   })},
   req(store,mode,fn){ return new Promise((res,rej)=>{
-    const t=IDB.db.transaction(store,mode,mode==='readwrite'?{durability:'strict'}:undefined), r=fn(t.objectStore(store));
+    const t=IDB.db.transaction(store,mode), r=fn(t.objectStore(store));
     let out; if(r) r.onsuccess=()=>{ out=r.result };
     t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error);
   })},

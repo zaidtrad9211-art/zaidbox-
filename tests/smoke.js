@@ -58,7 +58,8 @@ let step = 'start';
     await page.click('#fab');
     await page.fill('#f-name', name);
     await page.click('#saveBtn');
-    await page.waitForFunction(() => document.querySelector('#saveSt')?.textContent.includes('انحفظت'));
+    // Match the saved label only: the unsaved one reads 'في تعديلات ما انحفظت' and contains the same word.
+    await page.waitForFunction(() => /^انحفظت /.test(document.querySelector('#saveSt')?.textContent || ''));
 
     step = `reload right after saving client ${i}: it is still stored`;
     await page.reload();
