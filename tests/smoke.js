@@ -50,15 +50,21 @@ let step = 'start';
   await tap(PIN);
   await page.waitForSelector('#lock', { state: 'hidden' });
 
-  step = 'create and save a client card';
-  await page.click('#fab');
-  await page.fill('#f-name', NAME);
-  await page.click('#saveBtn');
-  await page.waitForFunction(() => document.querySelector('#saveSt')?.textContent.includes('انحفظت'));
+  // Save three clients, reloading right after each "saved" label: a card must survive an instant close.
+  const idbState = () => page.evaluate(() => new Promise(res => { const r = indexedDB.open('tarrad-office'); r.onsuccess = () => { const t = r.result.transaction('clients'); const q = t.objectStore('clients').getAll(); t.oncomplete = () => res(q.result.map(c => c.name)); }; }));
+  for (let i = 1; i <= 3; i++) {
+    const name = NAME + ' ' + i;
+    step = `save client ${i}`;
+    await page.click('#fab');
+    await page.fill('#f-name', name);
+    await page.click('#saveBtn');
+    await page.waitForFunction(() => document.querySelector('#saveSt')?.textContent.includes('انحفظت'));
 
-  step = 'reload: client is still stored';
-  await page.reload();
-  await page.waitForFunction(n => document.body.textContent.includes(n), NAME, { timeout: 8000 }).catch(async e => { console.error('PAGE TEXT:', JSON.stringify((await page.evaluate(() => document.body.innerText)).slice(0, 400)), 'locked=', await page.isVisible('#lock')); throw e; });
+    step = `reload right after saving client ${i}: it is still stored`;
+    await page.reload();
+    await page.waitForFunction(n => document.body.textContent.includes(n), name, { timeout: 8000 })
+      .catch(async e => { throw new Error(e.message + ' | stored after reload: ' + JSON.stringify(await idbState())); });
+  }
 
   expect(errors.length === 0, 'browser errors:\n' + errors.join('\n'));
   console.log('smoke ok');
