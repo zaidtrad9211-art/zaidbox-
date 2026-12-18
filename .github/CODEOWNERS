@@ -1,0 +1,6 @@
+# Files that decide what passes or ships. Needs the owner's review once branch rules require code-owner review.
+/.github/            @zaidtrad9211-art
+/.claude/            @zaidtrad9211-art
+/scripts/check.sh    @zaidtrad9211-art
+/package.json        @zaidtrad9211-art
+/app/sw.js           @zaidtrad9211-art

@@ -1,7 +1,11 @@
 node_modules/
 _keys-private/
-.claude/
+.claude/settings.local.json
+.claude/.stop-fails
 .impeccable/
+.env
+.env.*
+test-results/
 *.apk
 *.aab
 *.p12
