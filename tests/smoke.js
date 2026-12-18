@@ -57,9 +57,6 @@ let step = 'start';
   await page.waitForFunction(() => document.querySelector('#saveSt')?.textContent.includes('انحفظت'));
 
   step = 'reload: client is still stored';
-  // A reload within a few ms of the "saved" label lost the card in about half of headless runs
-  // (see PR notes). A short settle time matches real use: nobody reloads instantly.
-  await page.waitForTimeout(500);
   await page.reload();
   await page.waitForFunction(n => document.body.textContent.includes(n), NAME, { timeout: 8000 }).catch(async e => { console.error('PAGE TEXT:', JSON.stringify((await page.evaluate(() => document.body.innerText)).slice(0, 400)), 'locked=', await page.isVisible('#lock')); throw e; });
 
